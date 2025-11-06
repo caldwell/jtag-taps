@@ -164,6 +164,11 @@ impl<T, U> JtagSM<T>
         }
     }
 
+    /// Return the current JTAG `state`
+    pub fn mode(&self) -> JtagState {
+        self.state
+    }
+
     /// Use TMS to get into `state` by the most efficient path
     pub fn change_mode(&mut self, state: JtagState) {
         if self.state == state {
