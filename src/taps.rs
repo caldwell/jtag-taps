@@ -6,14 +6,20 @@ use crate::statemachine::{JtagSM, JtagState, Register};
 use crate::cable::Cable;
 
 fn add_ones_to_end(input: &[u8], this_len: usize, shift: usize) -> Vec<u8> {
-    let bytes = shift / 8;
+    let this_bytes = (this_len + 7) / 8;
+    let total_bits = this_len + shift;
+    let total_bytes = (total_bits + 7) / 8;
+    let new_bytes = total_bytes - this_bytes;
     let mut output = input.to_vec();
 
-    let top_bits = (1 << (this_len % 8)) - 1;
-    let end = output.len()-1;
-    output[end] |= !top_bits;
+    // Add high bits when the bit length isn't an even byte
+    if this_len % 8 > 0 {
+        let top_bits = (1 << (this_len % 8)) - 1;
+        let end = output.len()-1;
+        output[end] |= !top_bits;
+    }
 
-    let mut pad = vec![0xff; bytes];
+    let mut pad = vec![0xff; new_bytes];
     output.append(&mut pad);
     output
 }
@@ -288,3 +294,19 @@ impl<T, U> Taps<T>
     }
 }
 
+#[cfg(test)]
+mod test {
+    use super::*;
+
+    #[test]
+    fn test_add_ones_to_end() {
+        assert_eq!(add_ones_to_end(&[0xaa, 0x55], 16,  0), vec![0xaa, 0x55]);
+        assert_eq!(add_ones_to_end(&[0xaa, 0x55], 16,  1), vec![0xaa, 0x55, 0xff]);
+        assert_eq!(add_ones_to_end(&[0xaa, 0x55], 16, 10), vec![0xaa, 0x55, 0xff, 0xff]);
+
+        assert_eq!(add_ones_to_end(&[0xaa, 0x02], 10,  0), vec![0xaa, 0xfe]);
+        assert_eq!(add_ones_to_end(&[0xaa, 0x02], 10,  1), vec![0xaa, 0xfe]);
+        assert_eq!(add_ones_to_end(&[0xaa, 0x02], 10,  6), vec![0xaa, 0xfe]);
+        assert_eq!(add_ones_to_end(&[0xaa, 0x02], 10, 10), vec![0xaa, 0xfe, 0xff]);
+    }
+}
