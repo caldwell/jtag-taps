@@ -105,7 +105,6 @@ impl<T, U> Taps<T>
     /// instruction register, and the other TAPs put into bypass.
     pub fn select_tap(&mut self, tap: usize, ir: &[u8]) {
         assert!(tap < self.taps.len());
-        self.sm.mode_reset();
         self.active = tap;
         self.write_ir(ir);
     }
