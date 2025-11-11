@@ -3,13 +3,13 @@
 //! `JtagSM` will get to that state by the most efficient path, based on the current state.
 use crate::cable::Cable;
 
-#[derive(Clone,Copy,PartialEq)]
+#[derive(Clone,Copy,PartialEq,Debug)]
 pub enum Register {
     Data,
     Instruction
 }
 
-#[derive(Clone,Copy,PartialEq)]
+#[derive(Clone,Copy,PartialEq,Debug)]
 pub enum JtagState {
     Reset = 0,
     Idle = 1,
